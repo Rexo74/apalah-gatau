@@ -1,0 +1,6 @@
+{
+  "name": "Eco-City: Limbah Crisis",
+  "description": "Fast-paced Grade 10 educational arcade game teaching Organik, Anorganik, and Limbah B3 waste sorting and circular economy management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

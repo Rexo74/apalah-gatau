@@ -1,0 +1,2987 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Eco-City: Limbah Crisis</title>
+    <meta
+      name="description"
+      content="Fast-paced Grade 10 educational arcade game teaching Organik, Anorganik, and Limbah B3 waste sorting and circular economy management."
+    />
+    <meta property="og:title" content="Eco-City: Limbah Crisis" />
+    <meta
+      property="og:description"
+      content="Fast-paced Grade 10 educational arcade game teaching Organik, Anorganik, and Limbah B3 waste sorting and circular economy management."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root {
+        --bg-canvas: #0b1320;
+        --bg-surface: #131e30;
+        --bg-elevated: #1b2940;
+        --bg-belt: #23324a;
+        --border-subtle: rgba(148, 163, 184, 0.18);
+        --border-strong: rgba(148, 163, 184, 0.34);
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+
+        --organik-color: #10b981;
+        --organik-deep: #064e3b;
+        --organik-glow: rgba(16, 185, 129, 0.28);
+
+        --anorganik-color: #0ea5e9;
+        --anorganik-deep: #0c4a6e;
+        --anorganik-glow: rgba(14, 165, 233, 0.28);
+
+        --b3-color: #f59e0b;
+        --b3-danger: #ef4444;
+        --b3-deep: #78350f;
+        --b3-glow: rgba(245, 158, 11, 0.3);
+
+        --font-sans: 'Plus Jakarta Sans', 'Outfit', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        min-height: 100dvh;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+        touch-action: manipulation;
+      }
+
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        background: none;
+        color: inherit;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 2px solid #38bdf8;
+        outline-offset: 2px;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* App Shell */
+      .app-shell {
+        width: 100%;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background-image:
+          radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.08), transparent 36%),
+          radial-gradient(circle at 84% 16%, rgba(14, 165, 233, 0.08), transparent 38%),
+          linear-gradient(to bottom, #0b1320, #0f172a);
+      }
+
+      .game-container {
+        width: 100%;
+        max-width: 1120px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        position: relative;
+      }
+
+      .game-container.is-shaking {
+        animation: arena-shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      }
+
+      @keyframes arena-shake {
+        0%, 100% { transform: translate3d(0, 0, 0); }
+        18% { transform: translate3d(-7px, -2px, 0); }
+        36% { transform: translate3d(7px, 3px, 0); }
+        54% { transform: translate3d(-5px, -2px, 0); }
+        72% { transform: translate3d(4px, 2px, 0); }
+        90% { transform: translate3d(-2px, 0, 0); }
+      }
+
+      /* Screens */
+      .screen {
+        display: none;
+        width: 100%;
+      }
+
+      .screen.is-active {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      /* Start Screen */
+      .start-panel {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      .start-hero {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .hero-copy {
+        max-width: 640px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .hero-kicker {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--organik-color);
+        letter-spacing: 0.02em;
+      }
+
+      .hero-title {
+        font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        text-wrap: balance;
+      }
+
+      .hero-desc {
+        font-size: 15px;
+        color: var(--text-secondary);
+        max-width: 58ch;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        min-width: 220px;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px 24px;
+        min-height: 52px;
+        border-radius: var(--radius-md);
+        background: var(--organik-color);
+        color: #052e16;
+        font-size: 16px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.14s ease;
+      }
+
+      .btn-primary:hover {
+        background: #34d399;
+        transform: translateY(-1px);
+      }
+
+      .btn-primary:active {
+        transform: translateY(1px) scale(0.98);
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 18px;
+        min-height: 44px;
+        border-radius: var(--radius-md);
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background-color 0.14s ease, border-color 0.14s ease;
+      }
+
+      .btn-secondary:hover {
+        background: #243552;
+        border-color: var(--border-strong);
+      }
+
+      /* How to Play Waste Guide */
+      .guide-section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .guide-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .guide-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .guide-card.is-organik {
+        border-color: rgba(16, 185, 129, 0.35);
+      }
+
+      .guide-card.is-anorganik {
+        border-color: rgba(14, 165, 233, 0.35);
+      }
+
+      .guide-card.is-b3 {
+        border-color: rgba(245, 158, 11, 0.4);
+      }
+
+      .guide-card-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .guide-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .is-organik .guide-icon-box {
+        background: rgba(16, 185, 129, 0.16);
+        color: #34d399;
+      }
+
+      .is-anorganik .guide-icon-box {
+        background: rgba(14, 165, 233, 0.16);
+        color: #38bdf8;
+      }
+
+      .is-b3 .guide-icon-box {
+        background: rgba(245, 158, 11, 0.18);
+        color: #fbbf24;
+      }
+
+      .guide-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .guide-facility {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .guide-body {
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        line-height: 1.5;
+      }
+
+      .guide-examples {
+        font-size: 12.5px;
+        color: var(--text-muted);
+        padding-top: 6px;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .rules-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        padding-top: 6px;
+      }
+
+      .rule-item {
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 12px 14px;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .rule-item strong {
+        color: var(--text-primary);
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .start-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--text-muted);
+        padding-top: 4px;
+      }
+
+      .link-btn {
+        font-size: 13px;
+        font-weight: 600;
+        color: #38bdf8;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .link-btn:hover {
+        color: #7dd3fc;
+      }
+
+      /* Top HUD */
+      .hud-bar {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 12px 16px;
+        display: grid;
+        grid-template-columns: auto 1fr 1fr auto auto;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .hud-brand-timer {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .timer-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-width: 72px;
+        padding: 6px 12px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+      }
+
+      .timer-box.is-urgent {
+        border-color: rgba(239, 68, 68, 0.7);
+        background: rgba(127, 29, 29, 0.35);
+        color: #fca5a5;
+      }
+
+      .timer-value {
+        font-family: var(--font-mono);
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+
+      .timer-label {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .meter-block {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+      }
+
+      .meter-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12.5px;
+      }
+
+      .meter-name {
+        font-weight: 600;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .meter-val {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+
+      .meter-track {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        background: #0f172a;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        overflow: hidden;
+      }
+
+      .meter-fill {
+        height: 100%;
+        border-radius: 999px;
+        transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+      }
+
+      .meter-fill.is-tpa {
+        background: #f59e0b;
+      }
+
+      .meter-fill.is-tpa.is-danger {
+        background: #ef4444;
+      }
+
+      .meter-fill.is-health {
+        background: #10b981;
+      }
+
+      .meter-fill.is-health.is-warn {
+        background: #f59e0b;
+      }
+
+      .meter-fill.is-health.is-danger {
+        background: #ef4444;
+      }
+
+      .score-cluster {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 6px 14px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+      }
+
+      .score-col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+      }
+
+      .score-main {
+        font-family: var(--font-mono);
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.15;
+        color: #f8fafc;
+      }
+
+      .score-rp {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: #34d399;
+      }
+
+      .streak-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-left: 12px;
+        border-left: 1px solid var(--border-subtle);
+      }
+
+      .streak-mult {
+        font-family: var(--font-mono);
+        font-size: 17px;
+        font-weight: 800;
+        color: #fbbf24;
+        line-height: 1.1;
+      }
+
+      .streak-label {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .hud-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .icon-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        transition: background-color 0.14s ease, color 0.14s ease;
+      }
+
+      .icon-btn:hover {
+        background: #263856;
+        color: var(--text-primary);
+      }
+
+      /* Crisis Banner */
+      .crisis-slot {
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+      }
+
+      .status-strip {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        border-radius: var(--radius-md);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        font-size: 13.5px;
+        color: var(--text-secondary);
+      }
+
+      .status-strip.is-crisis {
+        background: linear-gradient(90deg, rgba(127, 29, 29, 0.72), rgba(120, 53, 15, 0.72));
+        border-color: rgba(245, 158, 11, 0.65);
+        color: #fef3c7;
+        animation: crisis-pulse 1.2s ease-in-out infinite alternate;
+      }
+
+      @keyframes crisis-pulse {
+        from { border-color: rgba(245, 158, 11, 0.5); }
+        to { border-color: rgba(239, 68, 68, 0.95); }
+      }
+
+      .crisis-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+      }
+
+      .crisis-meta {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-family: var(--font-mono);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      /* Conveyor Arena */
+      .arena-wrapper {
+        position: relative;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 18px 16px;
+        overflow: hidden;
+      }
+
+      /* Rain visual during Heavy Rain crisis */
+      .rain-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        background-image: repeating-linear-gradient(
+          105deg,
+          transparent 0px,
+          transparent 24px,
+          rgba(56, 189, 248, 0.14) 24px,
+          rgba(56, 189, 248, 0.14) 26px
+        );
+        background-size: 200% 200%;
+        z-index: 3;
+      }
+
+      .rain-layer.is-active {
+        opacity: 1;
+        animation: rain-fall 0.65s linear infinite;
+      }
+
+      @keyframes rain-fall {
+        from { background-position: 0 0; }
+        to { background-position: -48px 120px; }
+      }
+
+      .belt-stage {
+        position: relative;
+        height: 210px;
+        display: flex;
+        align-items: center;
+        border-radius: var(--radius-md);
+        background: #0d1626;
+        border: 1px solid var(--border-subtle);
+        overflow: hidden;
+      }
+
+      .spawn-gate {
+        position: relative;
+        z-index: 4;
+        width: 56px;
+        height: 100%;
+        background: linear-gradient(90deg, #162235, #1e2d45);
+        border-right: 2px solid #334155;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex-shrink: 0;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-align: center;
+        padding: 6px;
+      }
+
+      .belt-track {
+        position: relative;
+        flex: 1;
+        height: 100%;
+        overflow: hidden;
+        background:
+          linear-gradient(180deg, rgba(15, 23, 42, 0.7) 0%, transparent 18%, transparent 82%, rgba(15, 23, 42, 0.8) 100%),
+          repeating-linear-gradient(
+            90deg,
+            #1e293b 0px,
+            #1e293b 38px,
+            #263449 38px,
+            #263449 42px
+          );
+      }
+
+      .belt-tread {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 138px;
+        transform: translateY(-50%);
+        border-top: 3px solid #334155;
+        border-bottom: 3px solid #334155;
+        background: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 20px,
+          transparent 20px,
+          transparent 44px
+        );
+        background-size: 44px 100%;
+        animation: belt-scroll 1.1s linear infinite;
+        pointer-events: none;
+      }
+
+      .belt-tread.is-paused {
+        animation-play-state: paused;
+      }
+
+      @keyframes belt-scroll {
+        from { background-position: 0 0; }
+        to { background-position: 44px 0; }
+      }
+
+      .tpa-gate {
+        position: relative;
+        z-index: 4;
+        width: 82px;
+        height: 100%;
+        background: repeating-linear-gradient(
+          -45deg,
+          #2b1d14,
+          #2b1d14 10px,
+          #3b2214 10px,
+          #3b2214 20px
+        );
+        border-left: 3px solid #ea580c;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        flex-shrink: 0;
+        padding: 6px;
+        text-align: center;
+      }
+
+      .tpa-gate.is-alert {
+        border-left-color: #ef4444;
+        box-shadow: inset 12px 0 24px rgba(239, 68, 68, 0.35);
+      }
+
+      .tpa-label {
+        font-size: 12px;
+        font-weight: 800;
+        color: #fed7aa;
+        line-height: 1.2;
+      }
+
+      .tpa-sub {
+        font-size: 10.5px;
+        color: #fdba74;
+      }
+
+      /* Waste Item Card */
+      .waste-item {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 144px;
+        padding: 10px 10px 9px;
+        border-radius: 12px;
+        background: #ffffff;
+        color: #0f172a;
+        border: 2px solid #cbd5e1;
+        box-shadow: 0 8px 18px rgba(2, 6, 23, 0.45);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 4px;
+        cursor: pointer;
+        user-select: none;
+        will-change: transform;
+        z-index: 2;
+        transition: border-color 0.12s ease, box-shadow 0.12s ease;
+      }
+
+      .waste-item.is-target {
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45), 0 12px 24px rgba(2, 6, 23, 0.55);
+        z-index: 5;
+      }
+
+      .waste-item.is-danger-zone {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.45), 0 12px 24px rgba(2, 6, 23, 0.55);
+      }
+
+      .waste-item.is-crisis-highlight {
+        background: #fef9c3;
+        border-color: #eab308;
+      }
+
+      .target-tag {
+        position: absolute;
+        top: -11px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #0284c7;
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        padding: 2px 8px;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+
+      .waste-visual {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        line-height: 1;
+      }
+
+      .waste-name {
+        font-size: 13px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.2;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .waste-hint {
+        font-size: 11px;
+        color: #475569;
+        line-height: 1.25;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* Flying Ghost Animation */
+      .flying-card {
+        position: fixed;
+        pointer-events: none;
+        z-index: 40;
+        width: 120px;
+        padding: 8px;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #0f172a;
+        text-align: center;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+      }
+
+      /* Floating Popups */
+      .popup-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 20;
+        overflow: hidden;
+      }
+
+      .float-popup {
+        position: absolute;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 800;
+        padding: 5px 10px;
+        border-radius: 6px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        white-space: nowrap;
+        animation: popup-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .float-popup.is-good {
+        color: #34d399;
+        border-color: rgba(16, 185, 129, 0.5);
+      }
+
+      .float-popup.is-bad {
+        color: #fca5a5;
+        border-color: rgba(239, 68, 68, 0.65);
+      }
+
+      .float-popup.is-bonus {
+        color: #fde047;
+        border-color: rgba(250, 204, 21, 0.65);
+      }
+
+      @keyframes popup-rise {
+        0% {
+          opacity: 0;
+          transform: translate3d(-50%, 6px, 0) scale(0.92);
+        }
+        18% {
+          opacity: 1;
+          transform: translate3d(-50%, -6px, 0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate3d(-50%, -44px, 0) scale(0.96);
+        }
+      }
+
+      /* Facility Routing Buttons */
+      .facilities-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .facility-btn {
+        position: relative;
+        min-height: 102px;
+        padding: 16px 18px;
+        border-radius: var(--radius-lg);
+        background: var(--bg-surface);
+        border: 2px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-align: left;
+        transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+      }
+
+      .facility-btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .facility-btn:active {
+        transform: translateY(1px) scale(0.985);
+      }
+
+      .facility-btn.is-organik {
+        border-color: rgba(16, 185, 129, 0.5);
+        background: linear-gradient(135deg, rgba(6, 78, 59, 0.45), rgba(19, 30, 48, 0.95));
+      }
+
+      .facility-btn.is-organik:hover {
+        border-color: #10b981;
+        box-shadow: 0 8px 24px var(--organik-glow);
+      }
+
+      .facility-btn.is-anorganik {
+        border-color: rgba(14, 165, 233, 0.5);
+        background: linear-gradient(135deg, rgba(12, 74, 110, 0.45), rgba(19, 30, 48, 0.95));
+      }
+
+      .facility-btn.is-anorganik:hover {
+        border-color: #0ea5e9;
+        box-shadow: 0 8px 24px var(--anorganik-glow);
+      }
+
+      .facility-btn.is-b3 {
+        border-color: rgba(245, 158, 11, 0.55);
+        background: linear-gradient(135deg, rgba(120, 53, 15, 0.48), rgba(19, 30, 48, 0.95));
+      }
+
+      .facility-btn.is-b3:hover {
+        border-color: #f59e0b;
+        box-shadow: 0 8px 24px var(--b3-glow);
+      }
+
+      .facility-btn.flash-good {
+        box-shadow: 0 0 0 3px #10b981, 0 0 28px rgba(16, 185, 129, 0.5);
+      }
+
+      .facility-btn.flash-bad {
+        box-shadow: 0 0 0 3px #ef4444, 0 0 28px rgba(239, 68, 68, 0.55);
+      }
+
+      .facility-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .is-organik .facility-icon {
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+      }
+
+      .is-anorganik .facility-icon {
+        background: rgba(14, 165, 233, 0.2);
+        color: #38bdf8;
+      }
+
+      .is-b3 .facility-icon {
+        background: rgba(245, 158, 11, 0.22);
+        color: #fbbf24;
+      }
+
+      .facility-text {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .facility-title {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1.2;
+      }
+
+      .facility-sub {
+        font-size: 12.5px;
+        color: var(--text-secondary);
+      }
+
+      .facility-key {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: rgba(15, 23, 42, 0.75);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-muted);
+        flex-shrink: 0;
+      }
+
+      /* Pause Overlay */
+      .pause-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        background: rgba(11, 19, 32, 0.84);
+        backdrop-filter: blur(4px);
+        border-radius: var(--radius-lg);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 24px;
+        text-align: center;
+      }
+
+      .pause-overlay.is-visible {
+        display: flex;
+      }
+
+      /* Recap Screen */
+      .recap-panel {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      .recap-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .recap-kicker {
+        font-size: 13px;
+        font-weight: 700;
+        color: #38bdf8;
+      }
+
+      .recap-kicker.is-gameover {
+        color: #f87171;
+      }
+
+      .recap-rank {
+        font-size: clamp(1.6rem, 3vw, 2.3rem);
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1.15;
+      }
+
+      .recap-subtitle {
+        font-size: 14.5px;
+        color: var(--text-secondary);
+        margin-top: 4px;
+      }
+
+      .recap-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .stat-box {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .stat-label {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .stat-value {
+        font-family: var(--font-mono);
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text-primary);
+      }
+
+      .facts-section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .facts-heading {
+        font-size: 15.5px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .facts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+      }
+
+      .fact-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .fact-card-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .fact-emoji {
+        font-size: 24px;
+        line-height: 1;
+      }
+
+      .fact-item-name {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .fact-category-meta {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .fact-body {
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        line-height: 1.5;
+      }
+
+      .recap-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        padding-top: 6px;
+      }
+
+      /* Tablet / Mobile Breakpoints */
+      @media (max-width: 920px) {
+        .guide-grid,
+        .rules-strip {
+          grid-template-columns: 1fr;
+        }
+
+        .hud-bar {
+          grid-template-columns: auto 1fr auto;
+          grid-template-rows: auto auto;
+          gap: 10px 14px;
+        }
+
+        .hud-brand-timer {
+          grid-column: 1;
+          grid-row: 1;
+        }
+
+        .score-cluster {
+          grid-column: 2;
+          grid-row: 1;
+          justify-self: end;
+        }
+
+        .hud-controls {
+          grid-column: 3;
+          grid-row: 1;
+        }
+
+        .meter-block.is-tpa-block {
+          grid-column: 1 / 2;
+          grid-row: 2;
+          min-width: 140px;
+        }
+
+        .meter-block.is-health-block {
+          grid-column: 2 / 4;
+          grid-row: 2;
+        }
+
+        .recap-stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 680px) {
+        .app-shell {
+          padding: 10px;
+          justify-content: flex-start;
+        }
+
+        .start-panel,
+        .recap-panel {
+          padding: 18px;
+        }
+
+        .hud-bar {
+          padding: 10px 12px;
+          grid-template-columns: 1fr auto;
+          grid-template-rows: auto auto auto;
+        }
+
+        .hud-brand-timer {
+          grid-column: 1;
+          grid-row: 1;
+        }
+
+        .hud-controls {
+          grid-column: 2;
+          grid-row: 1;
+        }
+
+        .score-cluster {
+          grid-column: 1 / 3;
+          grid-row: 2;
+          justify-self: stretch;
+          justify-content: space-between;
+        }
+
+        .meter-block.is-tpa-block {
+          grid-column: 1 / 2;
+          grid-row: 3;
+        }
+
+        .meter-block.is-health-block {
+          grid-column: 2 / 3;
+          grid-row: 3;
+        }
+
+        .belt-stage {
+          height: 184px;
+        }
+
+        .spawn-gate {
+          width: 34px;
+          font-size: 9px;
+          padding: 2px;
+        }
+
+        .tpa-gate {
+          width: 60px;
+          padding: 4px;
+        }
+
+        .waste-item {
+          width: 122px;
+          padding: 8px 7px;
+        }
+
+        .waste-visual {
+          width: 38px;
+          height: 38px;
+          font-size: 26px;
+        }
+
+        .waste-name {
+          font-size: 12px;
+        }
+
+        .waste-hint {
+          font-size: 10px;
+        }
+
+        .facilities-grid {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+
+        .facility-btn {
+          min-height: 76px;
+          padding: 12px 14px;
+        }
+
+        .facility-key {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .belt-tread,
+        .rain-layer,
+        .status-strip.is-crisis,
+        .game-container.is-shaking {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <div id="gameContainer" class="game-container">
+        <!-- START SCREEN -->
+        <section id="startScreen" class="screen is-active" aria-label="Start Menu">
+          <div class="start-panel">
+            <div class="start-hero">
+              <div class="hero-copy">
+                <div class="hero-kicker">Grade 10 Environmental Science · Waste Management Simulation</div>
+                <h1 class="hero-title">Eco-City: Limbah Crisis</h1>
+                <p class="hero-desc">
+                  Sort incoming city waste on the moving conveyor belt before it overflows into the TPA Landfill.
+                  Protect soil and groundwater by keeping toxic B3 waste out of compost and recycling streams.
+                </p>
+              </div>
+              <div class="hero-actions">
+                <button id="startBtn" class="btn-primary" type="button">
+                  <span>Start 60s Shift</span>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                  </svg>
+                </button>
+                <button id="startSoundToggle" class="btn-secondary" type="button">
+                  <span id="startSoundLabel">Sound FX: On</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <h2 class="guide-section-title">How to Play — Three Waste Streams</h2>
+            </div>
+
+            <div class="guide-grid">
+              <article class="guide-card is-organik">
+                <div class="guide-card-head">
+                  <div class="guide-icon-box" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                      <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="guide-title">Limbah Organik</div>
+                    <div class="guide-facility">Route to: Compost &amp; Biogas · Key 1</div>
+                  </div>
+                </div>
+                <p class="guide-body">
+                  Biodegradable waste from plants, kitchens, and food markets. Microorganisms break it down into nutrient-rich compost and methane biogas energy.
+                </p>
+                <div class="guide-examples">Examples: Sisa Makanan, Kulit Buah, Daun Kering, Ampas Kopi</div>
+              </article>
+
+              <article class="guide-card is-anorganik">
+                <div class="guide-card-head">
+                  <div class="guide-icon-box" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"></path>
+                      <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"></path>
+                      <path d="m14 16-3 3 3 3"></path>
+                      <path d="M8.293 13.596 7.196 9.5 3.1 10.598"></path>
+                      <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"></path>
+                      <path d="m13.378 9.633 4.096 1.098 1.097-4.096"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="guide-title">Limbah Anorganik</div>
+                    <div class="guide-facility">Route to: Bank Sampah / Recycle · Key 2</div>
+                  </div>
+                </div>
+                <p class="guide-body">
+                  Non-biodegradable materials that hold circular-economy value (Rp) when clean and sorted: plastics, cardboard, paper, glass, and aluminum.
+                </p>
+                <div class="guide-examples">Examples: Botol Plastik PET, Kardus Bekas, Kaleng Aluminium, Botol Kaca</div>
+              </article>
+
+              <article class="guide-card is-b3">
+                <div class="guide-card-head">
+                  <div class="guide-icon-box" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                      <path d="M12 9v4"></path>
+                      <path d="M12 17h.01"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="guide-title">Limbah B3 (Hazardous)</div>
+                    <div class="guide-facility">Route to: B3 Hazardous Facility · Key 3</div>
+                  </div>
+                </div>
+                <p class="guide-body">
+                  Toxic, corrosive, flammable, or infectious waste. Putting B3 into Compost or Recycle contaminates soil and water, severely dropping City Health!
+                </p>
+                <div class="guide-examples">Examples: Baterai Bekas, Limbah Cair Pabrik, Lampu Neon CFL, E-Waste</div>
+              </article>
+            </div>
+
+            <div class="rules-strip">
+              <div class="rule-item">
+                <strong>Fast Target &amp; Tap Controls</strong>
+                The front-most item is auto-targeted. Tap any facility button (or press 1, 2, 3) to route it—or tap a specific item on the belt to prioritize it.
+              </div>
+              <div class="rule-item">
+                <strong>Combo Streaks &amp; Bank Sampah</strong>
+                Consecutive accurate sorts build 2x, 3x, and 5x multipliers, increasing your Eco-Score and circular-economy Rp value.
+              </div>
+              <div class="rule-item">
+                <strong>Mid-Round Crisis Alerts</strong>
+                Watch out for Heavy Rain plastic surges or B3 Inspections mid-round. Complete the emergency goal for bonus points and landfill relief!
+              </div>
+            </div>
+
+            <div class="start-footer">
+              <span>Built for touchscreens, iPads, phones, and desktop keyboards (keys 1 / 2 / 3 or A / S / D).</span>
+              <button id="downloadHtmlBtn" class="link-btn" type="button">Save Standalone HTML File</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PLAY SCREEN -->
+        <section id="playScreen" class="screen" aria-label="Game Arena">
+          <!-- Top HUD -->
+          <header class="hud-bar">
+            <div class="hud-brand-timer">
+              <div id="timerBox" class="timer-box">
+                <span id="timerVal" class="timer-value tabular">60s</span>
+                <span id="levelVal" class="timer-label">Level 1</span>
+              </div>
+            </div>
+
+            <div class="meter-block is-tpa-block">
+              <div class="meter-header">
+                <span class="meter-name">Landfill Capacity (TPA)</span>
+                <span id="tpaVal" class="meter-val tabular">0%</span>
+              </div>
+              <div class="meter-track" role="progressbar" aria-label="Landfill Capacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="tpaBar" class="meter-fill is-tpa" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="meter-block is-health-block">
+              <div class="meter-header">
+                <span class="meter-name">City Health (Soil &amp; Water)</span>
+                <span id="healthVal" class="meter-val tabular">100%</span>
+              </div>
+              <div class="meter-track" role="progressbar" aria-label="City Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                <div id="healthBar" class="meter-fill is-health" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <div class="score-cluster">
+              <div class="score-col">
+                <span id="scoreVal" class="score-main tabular">0 pts</span>
+                <span id="rpVal" class="score-rp tabular">Rp 0</span>
+              </div>
+              <div class="streak-box">
+                <span id="multVal" class="streak-mult tabular">1x</span>
+                <span id="streakVal" class="streak-label tabular">Streak 0</span>
+              </div>
+            </div>
+
+            <div class="hud-controls">
+              <button id="soundBtn" class="icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound">
+                <svg id="soundOnIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg id="soundOffIcon" style="display:none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <line x1="22" y1="9" x2="16" y2="15"></line>
+                  <line x1="16" y1="9" x2="22" y2="15"></line>
+                </svg>
+              </button>
+              <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause Game" title="Pause Game">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="4" width="4" height="16"></rect>
+                  <rect x="14" y="4" width="4" height="16"></rect>
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <!-- Status / Crisis Event Slot -->
+          <div class="crisis-slot">
+            <div id="statusStrip" class="status-strip" role="status" aria-live="polite">
+              <div id="statusInfo" class="crisis-info">
+                <span>Sort the highlighted TARGET waste item before it reaches the TPA Landfill.</span>
+              </div>
+              <div id="statusMeta" class="crisis-meta tabular"></div>
+            </div>
+          </div>
+
+          <!-- Conveyor Belt Arena -->
+          <div id="arenaWrapper" class="arena-wrapper">
+            <div id="rainLayer" class="rain-layer"></div>
+            <div id="popupLayer" class="popup-layer"></div>
+
+            <div class="belt-stage">
+              <div class="spawn-gate" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+                <span>IN</span>
+              </div>
+
+              <div id="beltTrack" class="belt-track">
+                <div id="beltTread" class="belt-tread"></div>
+              </div>
+
+              <div id="tpaGate" class="tpa-gate">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fdba74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 6h18"></path>
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                </svg>
+                <span class="tpa-label">TPA</span>
+                <span class="tpa-sub">Landfill</span>
+              </div>
+            </div>
+
+            <!-- Pause Overlay -->
+            <div id="pauseOverlay" class="pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+              <h2 id="pauseTitle" style="font-size: 24px; font-weight: 800;">Shift Paused</h2>
+              <p style="color: var(--text-secondary); font-size: 14px; max-width: 38ch;">
+                Take a breather. Your conveyor belt and shift timer are frozen.
+              </p>
+              <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+                <button id="resumeBtn" class="btn-primary" type="button">Resume Shift</button>
+                <button id="quitToMenuBtn" class="btn-secondary" type="button">Back to Guide</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Facility Routing Buttons -->
+          <div class="facilities-grid" role="group" aria-label="Waste Processing Facilities">
+            <button id="btnOrganik" class="facility-btn is-organik" data-category="organik" type="button">
+              <div class="facility-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                </svg>
+              </div>
+              <div class="facility-text">
+                <span class="facility-title">Compost &amp; Biogas</span>
+                <span class="facility-sub">Limbah Organik</span>
+              </div>
+              <span class="facility-key">1 / A</span>
+            </button>
+
+            <button id="btnAnorganik" class="facility-btn is-anorganik" data-category="anorganik" type="button">
+              <div class="facility-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"></path>
+                  <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"></path>
+                  <path d="m14 16-3 3 3 3"></path>
+                  <path d="M8.293 13.596 7.196 9.5 3.1 10.598"></path>
+                  <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"></path>
+                  <path d="m13.378 9.633 4.096 1.098 1.097-4.096"></path>
+                </svg>
+              </div>
+              <div class="facility-text">
+                <span class="facility-title">Bank Sampah / Recycle</span>
+                <span class="facility-sub">Limbah Anorganik</span>
+              </div>
+              <span class="facility-key">2 / S</span>
+            </button>
+
+            <button id="btnB3" class="facility-btn is-b3" data-category="b3" type="button">
+              <div class="facility-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                  <path d="M12 9v4"></path>
+                  <path d="M12 17h.01"></path>
+                </svg>
+              </div>
+              <div class="facility-text">
+                <span class="facility-title">B3 Hazardous Facility</span>
+                <span class="facility-sub">Toxic &amp; E-Waste (B3)</span>
+              </div>
+              <span class="facility-key">3 / D</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- END OF ROUND RECAP SCREEN -->
+        <section id="recapScreen" class="screen" aria-label="End of Round Recap">
+          <div class="recap-panel">
+            <div class="recap-header">
+              <div>
+                <div id="recapKicker" class="recap-kicker">Shift Complete · Level 1</div>
+                <h2 id="recapRank" class="recap-rank">Circular Economy Pro</h2>
+                <p id="recapSubtitle" class="recap-subtitle">
+                  You kept Eco-City running cleanly while diverting valuable materials from the landfill.
+                </p>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 12px; color: var(--text-muted);">Best Score</div>
+                <div id="bestScoreVal" class="stat-value tabular" style="color: #34d399;">0 pts</div>
+              </div>
+            </div>
+
+            <div class="recap-stats">
+              <div class="stat-box">
+                <span class="stat-label">Eco-Score &amp; Value</span>
+                <span id="recapScore" class="stat-value tabular">0 pts</span>
+                <span id="recapRp" style="font-family: var(--font-mono); font-size: 12.5px; color: #34d399;">Rp 0 earned</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Sorting Accuracy</span>
+                <span id="recapAccuracy" class="stat-value tabular">0%</span>
+                <span id="recapSortedCount" style="font-size: 12.5px; color: var(--text-muted);">0 / 0 items</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Max Streak</span>
+                <span id="recapStreak" class="stat-value tabular">0</span>
+                <span id="recapCrisisStatus" style="font-size: 12.5px; color: var(--text-muted);">Crisis: N/A</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">City Health &amp; TPA</span>
+                <span id="recapHealth" class="stat-value tabular">100%</span>
+                <span id="recapTpa" style="font-size: 12.5px; color: var(--text-muted);">TPA Landfill: 0%</span>
+              </div>
+            </div>
+
+            <div class="facts-section">
+              <h3 id="factsHeading" class="facts-heading">Real-World Waste Facts From Your Shift</h3>
+              <div id="factsGrid" class="facts-grid"></div>
+            </div>
+
+            <div class="recap-actions">
+              <button id="nextLevelBtn" class="btn-primary" type="button">
+                Next Level (Faster Speed)
+              </button>
+              <button id="playAgainBtn" class="btn-secondary" type="button">
+                Play Again
+              </button>
+              <button id="recapMenuBtn" class="btn-secondary" type="button">
+                How to Play / Menu
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        'use strict';
+
+        // ============================================================
+        // 1. CURRICULUM ITEM BANK (Grade 10 Waste Classification)
+        // ============================================================
+        const WASTE_CATALOG = [
+          // --- ORGANIK (Compost & Biogas) ---
+          {
+            id: 'food_scraps',
+            name: 'Sisa Makanan',
+            hint: 'Food Scraps · Mudah membusuk',
+            category: 'organik',
+            isPlastic: false,
+            emoji: '🍛',
+            rp: 350,
+            fact: 'Food waste buried in an anaerobic TPA landfill produces methane (CH4), a greenhouse gas 28x more potent than CO2. Composting or biogas digesters turn it into clean cooking fuel and fertilizer.'
+          },
+          {
+            id: 'fruit_peels',
+            name: 'Kulit Buah',
+            hint: 'Fruit Peels · Bahan eco-enzyme',
+            category: 'organik',
+            isPlastic: false,
+            emoji: '🍌',
+            rp: 300,
+            fact: 'Fruit and vegetable peels can be fermented for 90 days with brown sugar and water to make Eco-Enzyme, a natural multi-purpose household cleaner and liquid plant fertilizer.'
+          },
+          {
+            id: 'dry_leaves',
+            name: 'Daun Kering',
+            hint: 'Dry Leaves · Sampah taman karbon',
+            category: 'organik',
+            isPlastic: false,
+            emoji: '🍂',
+            rp: 250,
+            fact: 'Dry leaves are "brown" carbon-rich material essential for balancing "green" nitrogen-rich food scraps in a compost pile so it decomposes fast without foul odors.'
+          },
+          {
+            id: 'coffee_grounds',
+            name: 'Ampas Kopi & Teh',
+            hint: 'Coffee Grounds · Kaya nitrogen',
+            category: 'organik',
+            isPlastic: false,
+            emoji: '☕',
+            rp: 300,
+            fact: 'Spent coffee grounds contain roughly 2% nitrogen along with potassium and phosphorus. Adding them to compost feeds earthworms and improves soil water retention.'
+          },
+          {
+            id: 'veggie_waste',
+            name: 'Sisa Sayur Pasar',
+            hint: 'Vegetable Waste · Limbah basah',
+            category: 'organik',
+            isPlastic: false,
+            emoji: '🥬',
+            rp: 320,
+            fact: 'Over 40% of municipal waste in Indonesia is organic food and market scraps. Black Soldier Fly (Maggot BSF) bioconversion can process vegetable scraps into high-protein animal feed in 14 days.'
+          },
+          {
+            id: 'eggshells',
+            name: 'Cangkang Telur',
+            hint: 'Eggshells · Kalsium karbonat',
+            category: 'organik',
+            isPlastic: false,
+            emoji: '🥚',
+            rp: 280,
+            fact: 'Eggshells are ~95% calcium carbonate (CaCO3). Crushed shells neutralize overly acidic compost soil and supply calcium that prevents blossom-end rot in crops.'
+          },
+
+          // --- ANORGANIK (Bank Sampah / Recycle) ---
+          {
+            id: 'pet_bottle',
+            name: 'Botol Plastik PET',
+            hint: 'PET Plastic #1 · Wadah minuman',
+            category: 'anorganik',
+            isPlastic: true,
+            emoji: '🧴',
+            rp: 900,
+            fact: 'PET (#1) plastic bottles take 450+ years to degrade in nature, yet they are among the highest-value items at Bank Sampah and can be spun into recycled polyester fibers or new food-grade bottles.'
+          },
+          {
+            id: 'cardboard_box',
+            name: 'Kardus Bekas',
+            hint: 'Cardboard · Serat selulosa kering',
+            category: 'anorganik',
+            isPlastic: false,
+            emoji: '📦',
+            rp: 750,
+            fact: 'Recycling 1 ton of clean cardboard saves roughly 17 mature trees, 26,000 liters of water, and 75% of the energy needed to make virgin paper pulp.'
+          },
+          {
+            id: 'aluminum_can',
+            name: 'Kaleng Aluminium',
+            hint: 'Aluminum Can · Logam ringan',
+            category: 'anorganik',
+            isPlastic: false,
+            emoji: '🥫',
+            rp: 1200,
+            fact: 'Aluminum can be recycled infinitely without losing quality. Melting recycled cans uses 95% less energy than refining raw bauxite ore into new metal.'
+          },
+          {
+            id: 'glass_bottle',
+            name: 'Botol Kaca',
+            hint: 'Glass Bottle · Beling dapat dilebur',
+            category: 'anorganik',
+            isPlastic: false,
+            emoji: '🍾',
+            rp: 850,
+            fact: 'Glass never decomposes in landfills—taking up to 1 million years—but sorted glass cullet melts at lower temperatures than sand, making 100% recyclable closed-loop jars and bottles.'
+          },
+          {
+            id: 'plastic_bag',
+            name: 'Kantong Kresek',
+            hint: 'HDPE Plastic #2 · Plastik tipis',
+            category: 'anorganik',
+            isPlastic: true,
+            emoji: '🛍️',
+            rp: 500,
+            fact: 'Thin single-use plastic bags easily clog urban storm drains during heavy rain, triggering flash floods, and break down into microplastics that enter the marine food web.'
+          },
+          {
+            id: 'plastic_cup',
+            name: 'Gelas Plastik PP',
+            hint: 'PP Plastic #5 · Gelas minuman',
+            category: 'anorganik',
+            isPlastic: true,
+            emoji: '🥤',
+            rp: 700,
+            fact: 'Polypropylene (#5) drink cups are sturdy and heat-resistant. Rinsing and separating them at a Bank Sampah turns them into durable buckets, furniture, and automotive parts.'
+          },
+          {
+            id: 'scrap_paper',
+            name: 'Koran & Kertas HVS',
+            hint: 'Clean Paper · Daur ulang pulp',
+            category: 'anorganik',
+            isPlastic: false,
+            emoji: '📰',
+            rp: 650,
+            fact: 'Paper fibers can be recycled 5 to 7 times before becoming too short. Keeping scrap paper dry and free from food grease is critical so it remains recyclable.'
+          },
+
+          // --- LIMBAH B3 (Hazardous Facility) ---
+          {
+            id: 'used_battery',
+            name: 'Baterai Bekas',
+            hint: 'Used Battery · Logam berat & asam',
+            category: 'b3',
+            isPlastic: false,
+            emoji: '🔋',
+            rp: 1500,
+            fact: 'A single discarded battery corrodes in rain and can leach heavy metals like mercury, cadmium, and lead—contaminating thousands of liters of groundwater and harming human nervous systems.'
+          },
+          {
+            id: 'chemical_waste',
+            name: 'Limbah Cair Pabrik',
+            hint: 'Chemical Solvent · Korosif & beracun',
+            category: 'b3',
+            isPlastic: false,
+            emoji: '🧪',
+            rp: 1800,
+            fact: 'Industrial liquid solvents and acids (Limbah B3) must undergo specialized neutralization and secure stabilization. Dumping them into drains destroys aquatic ecosystems instantly.'
+          },
+          {
+            id: 'cfl_lamp',
+            name: 'Lampu Neon CFL',
+            hint: 'Fluorescent Lamp · Uap merkuri (Hg)',
+            category: 'b3',
+            isPlastic: false,
+            emoji: '💡',
+            rp: 1400,
+            fact: 'Compact fluorescent (CFL) and neon tubes contain toxic mercury vapor inside the glass. If crushed in regular trash, mercury vaporizes into the air and accumulates in soil and fish.'
+          },
+          {
+            id: 'ewaste_phone',
+            name: 'E-Waste & Ponsel',
+            hint: 'Broken Electronics · Timbal & litium',
+            category: 'b3',
+            isPlastic: false,
+            emoji: '📱',
+            rp: 2000,
+            fact: 'Electronic waste (e-waste) contains hazardous lead, brominated flame retardants, and lithium-ion cells that cause landfill fires—plus precious gold and copper recoverable only by certified recyclers.'
+          },
+          {
+            id: 'paint_can',
+            name: 'Kaleng Cat & Pestisida',
+            hint: 'Paint & Pesticide · Mudah terbakar',
+            category: 'b3',
+            isPlastic: false,
+            emoji: '🪣',
+            rp: 1600,
+            fact: 'Leftover oil-based paints, thinners, and pesticide tins release Volatile Organic Compounds (VOCs) and flammable vapors. Never mix them with regular scrap metal.'
+          },
+          {
+            id: 'medical_sharps',
+            name: 'Limbah Medis & Jarum',
+            hint: 'Medical Sharps · Infeksius',
+            category: 'b3',
+            isPlastic: false,
+            emoji: '💉',
+            rp: 1700,
+            fact: 'Used syringes, masks from clinics, and medical vials are infectious Limbah B3. They require sealed yellow biohazard containers and high-temperature autoclaving or incineration.'
+          }
+        ];
+
+        const CATEGORY_LABELS = {
+          organik: 'Limbah Organik · Compost & Biogas',
+          anorganik: 'Limbah Anorganik · Bank Sampah',
+          b3: 'Limbah B3 · Hazardous Facility'
+        };
+
+        // ============================================================
+        // 2. WEB AUDIO API SYNTHESIZER
+        // ============================================================
+        const SoundFX = {
+          ctx: null,
+          enabled: true,
+
+          ensureContext() {
+            if (!this.enabled) return null;
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) {
+                this.ctx = new AudioCtx();
+              }
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(function () {});
+            }
+            return this.ctx;
+          },
+
+          playTone(freq, duration, type, volume, delay) {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            const now = ctx.currentTime + (delay || 0);
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(volume || 0.14, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          },
+
+          correct(streak) {
+            const boost = Math.min(streak, 10) * 28;
+            this.playTone(523.25 + boost, 0.11, 'triangle', 0.14, 0);
+            this.playTone(659.25 + boost, 0.15, 'triangle', 0.14, 0.06);
+          },
+
+          select() {
+            this.playTone(420, 0.05, 'sine', 0.08, 0);
+          },
+
+          wrong() {
+            this.playTone(175, 0.16, 'sawtooth', 0.13, 0);
+            this.playTone(135, 0.22, 'sawtooth', 0.12, 0.08);
+          },
+
+          b3Hazard() {
+            this.playTone(220, 0.14, 'square', 0.14, 0);
+            this.playTone(150, 0.24, 'sawtooth', 0.16, 0.11);
+            this.playTone(115, 0.28, 'sawtooth', 0.15, 0.23);
+          },
+
+          crisisAlert() {
+            this.playTone(660, 0.12, 'square', 0.1, 0);
+            this.playTone(880, 0.12, 'square', 0.1, 0.14);
+            this.playTone(660, 0.14, 'square', 0.1, 0.28);
+          },
+
+          crisisClear() {
+            this.playTone(523.25, 0.1, 'triangle', 0.15, 0);
+            this.playTone(659.25, 0.1, 'triangle', 0.15, 0.08);
+            this.playTone(783.99, 0.12, 'triangle', 0.15, 0.16);
+            this.playTone(1046.5, 0.24, 'triangle', 0.16, 0.24);
+          },
+
+          roundEnd(isWin) {
+            if (isWin) {
+              this.playTone(440, 0.11, 'triangle', 0.14, 0);
+              this.playTone(554.37, 0.11, 'triangle', 0.14, 0.1);
+              this.playTone(659.25, 0.14, 'triangle', 0.15, 0.2);
+              this.playTone(880, 0.3, 'triangle', 0.16, 0.32);
+            } else {
+              this.playTone(311, 0.18, 'sawtooth', 0.13, 0);
+              this.playTone(261, 0.2, 'sawtooth', 0.13, 0.16);
+              this.playTone(196, 0.35, 'sawtooth', 0.14, 0.34);
+            }
+          }
+        };
+
+        // ============================================================
+        // 3. DOM REFERENCES
+        // ============================================================
+        const el = {
+          gameContainer: document.getElementById('gameContainer'),
+          startScreen: document.getElementById('startScreen'),
+          playScreen: document.getElementById('playScreen'),
+          recapScreen: document.getElementById('recapScreen'),
+
+          startBtn: document.getElementById('startBtn'),
+          startSoundToggle: document.getElementById('startSoundToggle'),
+          startSoundLabel: document.getElementById('startSoundLabel'),
+          downloadHtmlBtn: document.getElementById('downloadHtmlBtn'),
+
+          timerBox: document.getElementById('timerBox'),
+          timerVal: document.getElementById('timerVal'),
+          levelVal: document.getElementById('levelVal'),
+          tpaVal: document.getElementById('tpaVal'),
+          tpaBar: document.getElementById('tpaBar'),
+          healthVal: document.getElementById('healthVal'),
+          healthBar: document.getElementById('healthBar'),
+          scoreVal: document.getElementById('scoreVal'),
+          rpVal: document.getElementById('rpVal'),
+          multVal: document.getElementById('multVal'),
+          streakVal: document.getElementById('streakVal'),
+
+          soundBtn: document.getElementById('soundBtn'),
+          soundOnIcon: document.getElementById('soundOnIcon'),
+          soundOffIcon: document.getElementById('soundOffIcon'),
+          pauseBtn: document.getElementById('pauseBtn'),
+          pauseOverlay: document.getElementById('pauseOverlay'),
+          resumeBtn: document.getElementById('resumeBtn'),
+          quitToMenuBtn: document.getElementById('quitToMenuBtn'),
+
+          statusStrip: document.getElementById('statusStrip'),
+          statusInfo: document.getElementById('statusInfo'),
+          statusMeta: document.getElementById('statusMeta'),
+
+          arenaWrapper: document.getElementById('arenaWrapper'),
+          rainLayer: document.getElementById('rainLayer'),
+          popupLayer: document.getElementById('popupLayer'),
+          beltTrack: document.getElementById('beltTrack'),
+          beltTread: document.getElementById('beltTread'),
+          tpaGate: document.getElementById('tpaGate'),
+
+          btnOrganik: document.getElementById('btnOrganik'),
+          btnAnorganik: document.getElementById('btnAnorganik'),
+          btnB3: document.getElementById('btnB3'),
+
+          recapKicker: document.getElementById('recapKicker'),
+          recapRank: document.getElementById('recapRank'),
+          recapSubtitle: document.getElementById('recapSubtitle'),
+          bestScoreVal: document.getElementById('bestScoreVal'),
+          recapScore: document.getElementById('recapScore'),
+          recapRp: document.getElementById('recapRp'),
+          recapAccuracy: document.getElementById('recapAccuracy'),
+          recapSortedCount: document.getElementById('recapSortedCount'),
+          recapStreak: document.getElementById('recapStreak'),
+          recapCrisisStatus: document.getElementById('recapCrisisStatus'),
+          recapHealth: document.getElementById('recapHealth'),
+          recapTpa: document.getElementById('recapTpa'),
+          factsHeading: document.getElementById('factsHeading'),
+          factsGrid: document.getElementById('factsGrid'),
+          nextLevelBtn: document.getElementById('nextLevelBtn'),
+          playAgainBtn: document.getElementById('playAgainBtn'),
+          recapMenuBtn: document.getElementById('recapMenuBtn')
+        };
+
+        // ============================================================
+        // 4. GAME STATE & ENGINE
+        // ============================================================
+        const ROUND_DURATION = 60;
+        const BEST_SCORE_KEY = 'ecocity_limbah_best_score_v1';
+
+        const state = {
+          mode: 'TITLE_MENU', // 'TITLE_MENU' | 'PLAYING' | 'PAUSED' | 'ROUND_SUMMARY' | 'GAME_OVER'
+          level: 1,
+          timeLeft: ROUND_DURATION,
+          score: 0,
+          rp: 0,
+          tpa: 0,
+          health: 100,
+          streak: 0,
+          maxStreak: 0,
+          multiplier: 1,
+          correctCount: 0,
+          totalAttempts: 0,
+
+          items: [],
+          nextItemUid: 1,
+          selectedItemUid: null,
+          spawnCooldown: 0.4,
+          beltSpeedPctPerSec: 12,
+          spawnIntervalSec: 2.25,
+
+          missedCatalogIds: [],
+          sortedCatalogIds: [],
+
+          crisisTriggered: false,
+          activeCrisis: null, // { type, title, desc, timeLeft, progress, target, completed, failed }
+          crisisSummaryText: 'None',
+
+          rafId: null,
+          lastFrameTs: 0,
+          shakeTimer: null
+        };
+
+        function getBestScore() {
+          try {
+            return Number(localStorage.getItem(BEST_SCORE_KEY) || 0);
+          } catch (e) {
+            return 0;
+          }
+        }
+
+        function saveBestScore(val) {
+          try {
+            const current = getBestScore();
+            if (val > current) {
+              localStorage.setItem(BEST_SCORE_KEY, String(val));
+            }
+          } catch (e) {}
+        }
+
+        function formatRp(amount) {
+          return 'Rp ' + Math.round(amount).toLocaleString('id-ID');
+        }
+
+        function showScreen(screenName) {
+          el.startScreen.classList.remove('is-active');
+          el.playScreen.classList.remove('is-active');
+          el.recapScreen.classList.remove('is-active');
+
+          if (screenName === 'START') el.startScreen.classList.add('is-active');
+          if (screenName === 'PLAY') el.playScreen.classList.add('is-active');
+          if (screenName === 'RECAP') el.recapScreen.classList.add('is-active');
+        }
+
+        function syncSoundUI() {
+          el.startSoundLabel.textContent = SoundFX.enabled ? 'Sound FX: On' : 'Sound FX: Off';
+          el.soundOnIcon.style.display = SoundFX.enabled ? 'block' : 'none';
+          el.soundOffIcon.style.display = SoundFX.enabled ? 'none' : 'block';
+        }
+
+        function toggleSound() {
+          SoundFX.enabled = !SoundFX.enabled;
+          if (SoundFX.enabled) {
+            SoundFX.select();
+          }
+          syncSoundUI();
+        }
+
+        function triggerShake() {
+          el.gameContainer.classList.remove('is-shaking');
+          void el.gameContainer.offsetWidth;
+          el.gameContainer.classList.add('is-shaking');
+          if (state.shakeTimer) clearTimeout(state.shakeTimer);
+          state.shakeTimer = setTimeout(function () {
+            el.gameContainer.classList.remove('is-shaking');
+          }, 380);
+        }
+
+        function spawnPopup(text, tone, xPercent) {
+          const popup = document.createElement('div');
+          popup.className = 'float-popup ' + (tone || 'is-good');
+          popup.textContent = text;
+          const clampedX = Math.max(12, Math.min(88, xPercent || 50));
+          popup.style.left = clampedX + '%';
+          popup.style.top = '36%';
+          el.popupLayer.appendChild(popup);
+          setTimeout(function () {
+            if (popup.parentNode) popup.parentNode.removeChild(popup);
+          }, 920);
+        }
+
+        function flashFacility(category, isGood) {
+          const map = {
+            organik: el.btnOrganik,
+            anorganik: el.btnAnorganik,
+            b3: el.btnB3
+          };
+          const btn = map[category];
+          if (!btn) return;
+          const cls = isGood ? 'flash-good' : 'flash-bad';
+          btn.classList.remove('flash-good', 'flash-bad');
+          void btn.offsetWidth;
+          btn.classList.add(cls);
+          setTimeout(function () {
+            btn.classList.remove(cls);
+          }, 240);
+        }
+
+        function animateCardToFacility(itemEl, category) {
+          if (!itemEl) return;
+          const map = {
+            organik: el.btnOrganik,
+            anorganik: el.btnAnorganik,
+            b3: el.btnB3
+          };
+          const targetBtn = map[category];
+          if (!targetBtn) return;
+
+          const startRect = itemEl.getBoundingClientRect();
+          const endRect = targetBtn.getBoundingClientRect();
+
+          const ghost = document.createElement('div');
+          ghost.className = 'flying-card';
+          ghost.style.left = startRect.left + 'px';
+          ghost.style.top = startRect.top + 'px';
+          ghost.style.width = startRect.width + 'px';
+          ghost.innerHTML = itemEl.innerHTML;
+          document.body.appendChild(ghost);
+
+          const dx = endRect.left + endRect.width / 2 - (startRect.left + startRect.width / 2);
+          const dy = endRect.top + endRect.height / 2 - (startRect.top + startRect.height / 2);
+
+          requestAnimationFrame(function () {
+            ghost.style.transform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale(0.42)';
+            ghost.style.opacity = '0';
+          });
+
+          setTimeout(function () {
+            if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+          }, 240);
+        }
+
+        function computeMultiplier(streak) {
+          if (streak >= 10) return 5;
+          if (streak >= 6) return 3;
+          if (streak >= 3) return 2;
+          return 1;
+        }
+
+        function updateHUD() {
+          const secs = Math.max(0, Math.ceil(state.timeLeft));
+          el.timerVal.textContent = secs + 's';
+          el.levelVal.textContent = 'Level ' + state.level;
+          el.timerBox.classList.toggle('is-urgent', secs <= 10);
+
+          const tpaPct = Math.max(0, Math.min(100, Math.round(state.tpa)));
+          el.tpaVal.textContent = tpaPct + '%';
+          el.tpaBar.style.width = tpaPct + '%';
+          el.tpaBar.classList.toggle('is-danger', tpaPct >= 75);
+          el.tpaBar.parentElement.setAttribute('aria-valuenow', String(tpaPct));
+
+          const healthPct = Math.max(0, Math.min(100, Math.round(state.health)));
+          el.healthVal.textContent = healthPct + '%';
+          el.healthBar.style.width = healthPct + '%';
+          el.healthBar.classList.toggle('is-warn', healthPct <= 60 && healthPct > 30);
+          el.healthBar.classList.toggle('is-danger', healthPct <= 30);
+          el.healthBar.parentElement.setAttribute('aria-valuenow', String(healthPct));
+
+          el.scoreVal.textContent = state.score.toLocaleString('en-US') + ' pts';
+          el.rpVal.textContent = formatRp(state.rp);
+          el.multVal.textContent = state.multiplier + 'x';
+          el.streakVal.textContent = 'Streak ' + state.streak;
+
+          // Crisis or default status bar
+          if (state.activeCrisis && !state.activeCrisis.completed && !state.activeCrisis.failed) {
+            const c = state.activeCrisis;
+            el.statusStrip.classList.add('is-crisis');
+            el.statusInfo.innerHTML = '<span>' + c.icon + ' ' + c.title + ': ' + c.desc + '</span>';
+            if (c.target > 0) {
+              el.statusMeta.textContent = c.progress + '/' + c.target + ' · ' + Math.ceil(c.timeLeft) + 's';
+            } else {
+              el.statusMeta.textContent = '2x B3 · ' + Math.ceil(c.timeLeft) + 's';
+            }
+            el.rainLayer.classList.toggle('is-active', c.type === 'HEAVY_RAIN');
+          } else {
+            el.statusStrip.classList.remove('is-crisis');
+            el.rainLayer.classList.remove('is-active');
+            el.statusInfo.innerHTML = '<span>Sort the highlighted TARGET waste item before it reaches the TPA Landfill.</span>';
+            el.statusMeta.textContent = 'Shift Level ' + state.level;
+          }
+        }
+
+        function getActiveTargetItem() {
+          if (state.items.length === 0) return null;
+          if (state.selectedItemUid !== null) {
+            const found = state.items.find(function (it) {
+              return it.uid === state.selectedItemUid;
+            });
+            if (found) return found;
+          }
+          // Default to front-most item closest to TPA (highest progress)
+          let lead = state.items[0];
+          for (let i = 1; i < state.items.length; i++) {
+            if (state.items[i].progress > lead.progress) {
+              lead = state.items[i];
+            }
+          }
+          return lead;
+        }
+
+        function pickRandomCatalogItem() {
+          // Bias spawns slightly during active crisis so players have enough relevant items
+          if (state.activeCrisis && !state.activeCrisis.completed && !state.activeCrisis.failed) {
+            if (state.activeCrisis.type === 'HEAVY_RAIN' && Math.random() < 0.6) {
+              const plastics = WASTE_CATALOG.filter(function (c) { return c.isPlastic; });
+              return plastics[Math.floor(Math.random() * plastics.length)];
+            }
+            if (state.activeCrisis.type === 'B3_AUDIT' && Math.random() < 0.5) {
+              const b3s = WASTE_CATALOG.filter(function (c) { return c.category === 'b3'; });
+              return b3s[Math.floor(Math.random() * b3s.length)];
+            }
+            if (state.activeCrisis.type === 'COMPOST_SURGE' && Math.random() < 0.58) {
+              const orgs = WASTE_CATALOG.filter(function (c) { return c.category === 'organik'; });
+              return orgs[Math.floor(Math.random() * orgs.length)];
+            }
+          }
+          return WASTE_CATALOG[Math.floor(Math.random() * WASTE_CATALOG.length)];
+        }
+
+        function createItemElement(item) {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'waste-item';
+          card.setAttribute('aria-label', item.data.name + ' - ' + item.data.hint);
+
+          card.innerHTML =
+            '<div class="waste-visual" aria-hidden="true">' + item.data.emoji + '</div>' +
+            '<div class="waste-name">' + item.data.name + '</div>' +
+            '<div class="waste-hint">' + item.data.hint + '</div>';
+
+          card.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            if (state.mode !== 'PLAYING') return;
+            state.selectedItemUid = item.uid;
+            SoundFX.select();
+            renderItems();
+          });
+
+          return card;
+        }
+
+        function spawnWasteItem() {
+          // Avoid overlapping right at the spawn gate
+          const tooClose = state.items.some(function (it) {
+            return it.progress < 21;
+          });
+          if (tooClose || state.items.length >= 6) {
+            state.spawnCooldown = 0.35;
+            return;
+          }
+
+          const catalogItem = pickRandomCatalogItem();
+          const uid = state.nextItemUid++;
+          const item = {
+            uid: uid,
+            data: catalogItem,
+            progress: 0,
+            el: null
+          };
+          item.el = createItemElement(item);
+          el.beltTrack.appendChild(item.el);
+          state.items.push(item);
+          renderItems();
+        }
+
+        function removeItem(uid) {
+          const idx = state.items.findIndex(function (it) {
+            return it.uid === uid;
+          });
+          if (idx === -1) return null;
+          const item = state.items[idx];
+          if (item.el && item.el.parentNode) {
+            item.el.parentNode.removeChild(item.el);
+          }
+          state.items.splice(idx, 1);
+          if (state.selectedItemUid === uid) {
+            state.selectedItemUid = null;
+          }
+          return item;
+        }
+
+        function clearAllBeltItems() {
+          state.items.forEach(function (it) {
+            if (it.el && it.el.parentNode) {
+              it.el.parentNode.removeChild(it.el);
+            }
+          });
+          state.items = [];
+          state.selectedItemUid = null;
+        }
+
+        function renderItems() {
+          const trackW = el.beltTrack.clientWidth || 640;
+          const target = getActiveTargetItem();
+          let anyInDanger = false;
+
+          state.items.forEach(function (item) {
+            const cardEl = item.el;
+            if (!cardEl) return;
+            const cardW = cardEl.offsetWidth || 140;
+            const travelW = Math.max(40, trackW - cardW - 12);
+            const px = 6 + (item.progress / 100) * travelW;
+            cardEl.style.transform = 'translate3d(' + px.toFixed(1) + 'px, -50%, 0)';
+
+            const isTarget = target && target.uid === item.uid;
+            const isDanger = item.progress >= 78;
+            if (isDanger) anyInDanger = true;
+
+            cardEl.classList.toggle('is-target', Boolean(isTarget));
+            cardEl.classList.toggle('is-danger-zone', isDanger);
+
+            const isCrisisHighlight =
+              state.activeCrisis &&
+              !state.activeCrisis.completed &&
+              !state.activeCrisis.failed &&
+              ((state.activeCrisis.type === 'HEAVY_RAIN' && item.data.isPlastic) ||
+                (state.activeCrisis.type === 'B3_AUDIT' && item.data.category === 'b3') ||
+                (state.activeCrisis.type === 'COMPOST_SURGE' && item.data.category === 'organik'));
+            cardEl.classList.toggle('is-crisis-highlight', Boolean(isCrisisHighlight));
+
+            let tag = cardEl.querySelector('.target-tag');
+            if (isTarget) {
+              if (!tag) {
+                tag = document.createElement('span');
+                tag.className = 'target-tag';
+                tag.textContent = 'TARGET';
+                cardEl.appendChild(tag);
+              }
+            } else if (tag) {
+              tag.remove();
+            }
+          });
+
+          el.tpaGate.classList.toggle('is-alert', anyInDanger);
+        }
+
+        function triggerMidRoundCrisis() {
+          state.crisisTriggered = true;
+          const crisisPool = [
+            {
+              type: 'HEAVY_RAIN',
+              icon: '🌧️',
+              title: 'Hujan Deras (Heavy Rain)',
+              desc: 'Clear 5 plastic items immediately to prevent drain flooding!',
+              timeLeft: 13,
+              progress: 0,
+              target: 5,
+              completed: false,
+              failed: false
+            },
+            {
+              type: 'B3_AUDIT',
+              icon: '☢️',
+              title: 'Inspeksi Limbah B3',
+              desc: 'Double points (2x) for all Hazardous B3 waste sorted safely!',
+              timeLeft: 12,
+              progress: 0,
+              target: 0,
+              completed: false,
+              failed: false
+            },
+            {
+              type: 'COMPOST_SURGE',
+              icon: '🌱',
+              title: 'Organic Compost Surge',
+              desc: 'Route 5 Organic items to Compost & Biogas for +350 bonus!',
+              timeLeft: 13,
+              progress: 0,
+              target: 5,
+              completed: false,
+              failed: false
+            }
+          ];
+
+          // Rotate fairly across levels, with random variety
+          const picked = crisisPool[(state.level - 1 + Math.floor(Math.random() * 2)) % crisisPool.length];
+          state.activeCrisis = picked;
+          SoundFX.crisisAlert();
+          spawnPopup('ALERT: ' + picked.title, 'is-bonus', 50);
+          updateHUD();
+        }
+
+        function completeCrisis() {
+          const c = state.activeCrisis;
+          if (!c || c.completed) return;
+          c.completed = true;
+          state.score += 350;
+          state.tpa = Math.max(0, state.tpa - 8);
+          state.crisisSummaryText = c.title + ' (Cleared!)';
+          SoundFX.crisisClear();
+          spawnPopup('CRISIS CLEARED! +350 pts · -8% TPA', 'is-bonus', 50);
+          updateHUD();
+        }
+
+        function failCrisis() {
+          const c = state.activeCrisis;
+          if (!c || c.failed || c.completed) return;
+          c.failed = true;
+          if (c.target > 0) {
+            state.tpa = Math.min(100, state.tpa + 15);
+            state.health = Math.max(0, state.health - 10);
+            state.crisisSummaryText = c.title + ' (Flood/Missed)';
+            SoundFX.wrong();
+            triggerShake();
+            spawnPopup('CRISIS FAILED! +15% TPA · -10% Health', 'is-bad', 50);
+            checkEndConditions();
+          } else {
+            // B3 Audit timed out naturally as completed bonus window
+            c.completed = true;
+            state.crisisSummaryText = c.title + ' (Completed)';
+          }
+          updateHUD();
+        }
+
+        function routeTargetItem(chosenCategory) {
+          if (state.mode !== 'PLAYING') return;
+          const target = getActiveTargetItem();
+          if (!target) return;
+
+          const itemPos = Math.max(15, Math.min(85, target.progress));
+          animateCardToFacility(target.el, chosenCategory);
+          removeItem(target.uid);
+
+          state.totalAttempts += 1;
+          const isCorrect = target.data.category === chosenCategory;
+
+          if (isCorrect) {
+            state.correctCount += 1;
+            state.streak += 1;
+            if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+            state.multiplier = computeMultiplier(state.streak);
+
+            let basePoints = 100;
+            let rpEarned = target.data.rp;
+
+            // Check B3 Audit 2x bonus
+            let bonusLabel = '';
+            if (
+              state.activeCrisis &&
+              !state.activeCrisis.completed &&
+              !state.activeCrisis.failed &&
+              state.activeCrisis.type === 'B3_AUDIT' &&
+              target.data.category === 'b3'
+            ) {
+              basePoints *= 2;
+              rpEarned *= 2;
+              bonusLabel = ' (2x B3!)';
+            }
+
+            const earnedPts = basePoints * state.multiplier;
+            state.score += earnedPts;
+            state.rp += rpEarned;
+            state.sortedCatalogIds.push(target.data.id);
+
+            // Tiny TPA relief on 5x streak
+            if (state.multiplier >= 5) {
+              state.tpa = Math.max(0, state.tpa - 1.5);
+            }
+
+            SoundFX.correct(state.streak);
+            flashFacility(chosenCategory, true);
+            spawnPopup(
+              '+' + earnedPts + ' pts · +' + formatRp(rpEarned) + bonusLabel,
+              state.multiplier >= 3 ? 'is-bonus' : 'is-good',
+              itemPos
+            );
+
+            // Crisis goal progression
+            if (state.activeCrisis && !state.activeCrisis.completed && !state.activeCrisis.failed) {
+              if (state.activeCrisis.type === 'HEAVY_RAIN' && target.data.isPlastic) {
+                state.activeCrisis.progress += 1;
+                if (state.activeCrisis.progress >= state.activeCrisis.target) {
+                  completeCrisis();
+                }
+              } else if (state.activeCrisis.type === 'COMPOST_SURGE' && target.data.category === 'organik') {
+                state.activeCrisis.progress += 1;
+                if (state.activeCrisis.progress >= state.activeCrisis.target) {
+                  completeCrisis();
+                }
+              }
+            }
+          } else {
+            // Wrong facility!
+            state.streak = 0;
+            state.multiplier = 1;
+            state.missedCatalogIds.push(target.data.id);
+
+            const isB3Contamination =
+              target.data.category === 'b3' && (chosenCategory === 'organik' || chosenCategory === 'anorganik');
+
+            if (isB3Contamination) {
+              const isAudit =
+                state.activeCrisis &&
+                !state.activeCrisis.completed &&
+                !state.activeCrisis.failed &&
+                state.activeCrisis.type === 'B3_AUDIT';
+              const healthDrop = isAudit ? 30 : 20;
+              state.health = Math.max(0, state.health - healthDrop);
+              state.tpa = Math.min(100, state.tpa + 10);
+              SoundFX.b3Hazard();
+              spawnPopup('TOXIC B3 CONTAMINATION! -' + healthDrop + '% Health', 'is-bad', itemPos);
+            } else {
+              state.tpa = Math.min(100, state.tpa + 10);
+              SoundFX.wrong();
+              spawnPopup('WRONG BIN! +10% TPA Landfill', 'is-bad', itemPos);
+            }
+
+            flashFacility(chosenCategory, false);
+            triggerShake();
+          }
+
+          renderItems();
+          updateHUD();
+          checkEndConditions();
+        }
+
+        function handleBeltDropToTPA(item) {
+          removeItem(item.uid);
+          state.totalAttempts += 1;
+          state.streak = 0;
+          state.multiplier = 1;
+          state.missedCatalogIds.push(item.data.id);
+
+          state.tpa = Math.min(100, state.tpa + 12);
+          if (item.data.category === 'b3') {
+            state.health = Math.max(0, state.health - 12);
+            SoundFX.b3Hazard();
+            spawnPopup('B3 HIT LANDFILL! +12% TPA · -12% Health', 'is-bad', 84);
+          } else {
+            SoundFX.wrong();
+            spawnPopup('MISSED TO TPA! +12% Landfill', 'is-bad', 84);
+          }
+
+          triggerShake();
+          updateHUD();
+          checkEndConditions();
+        }
+
+        function checkEndConditions() {
+          if (state.mode !== 'PLAYING') return;
+          if (state.tpa >= 100) {
+            finishRound(false, 'Landfill Overflow! TPA reached 100% capacity.');
+          } else if (state.health <= 0) {
+            finishRound(false, 'Ecological Crisis! Unsorted B3 waste contaminated the city soil and water.');
+          }
+        }
+
+        function computeRank(survived, accuracy) {
+          if (!survived) {
+            return {
+              rank: 'Emergency Retraining Needed',
+              kicker: 'Game Over · Level ' + state.level
+            };
+          }
+          if (accuracy >= 92 && state.health >= 90 && state.tpa <= 25) {
+            return {
+              rank: 'Zero-Waste Champion',
+              kicker: 'Shift Complete · S-Rank Mastery'
+            };
+          }
+          if (accuracy >= 80 && state.health >= 70) {
+            return {
+              rank: 'Circular Economy Pro',
+              kicker: 'Shift Complete · A-Rank'
+            };
+          }
+          if (accuracy >= 65) {
+            return {
+              rank: 'Eco-City Guardian',
+              kicker: 'Shift Complete · B-Rank'
+            };
+          }
+          return {
+            rank: 'Eco-Novice',
+            kicker: 'Shift Complete · Keep Practicing'
+          };
+        }
+
+        function finishRound(survived, customReason) {
+          if (state.rafId) {
+            cancelAnimationFrame(state.rafId);
+            state.rafId = null;
+          }
+          clearAllBeltItems();
+
+          state.mode = survived ? 'ROUND_SUMMARY' : 'GAME_OVER';
+          saveBestScore(state.score);
+          SoundFX.roundEnd(survived);
+
+          const accuracy =
+            state.totalAttempts > 0 ? Math.round((state.correctCount / state.totalAttempts) * 100) : 100;
+          const rankData = computeRank(survived, accuracy);
+
+          el.recapKicker.textContent = rankData.kicker + ' · Level ' + state.level;
+          el.recapKicker.classList.toggle('is-gameover', !survived);
+          el.recapRank.textContent = rankData.rank;
+          el.recapSubtitle.textContent =
+            customReason ||
+            (survived
+              ? 'Great shift! You kept Eco-City clean and diverted valuable waste streams away from the landfill.'
+              : 'The city waste system was overwhelmed. Review the items below and try again!');
+
+          el.bestScoreVal.textContent = getBestScore().toLocaleString('en-US') + ' pts';
+          el.recapScore.textContent = state.score.toLocaleString('en-US') + ' pts';
+          el.recapRp.textContent = formatRp(state.rp) + ' earned';
+          el.recapAccuracy.textContent = accuracy + '%';
+          el.recapSortedCount.textContent = state.correctCount + ' / ' + state.totalAttempts + ' sorted';
+          el.recapStreak.textContent = String(state.maxStreak);
+          el.recapCrisisStatus.textContent = 'Crisis: ' + state.crisisSummaryText;
+          el.recapHealth.textContent = Math.round(state.health) + '% Health';
+          el.recapTpa.textContent = 'TPA Landfill: ' + Math.round(state.tpa) + '%';
+
+          // Build 2-3 targeted real-world facts from missed items (or flawless facts)
+          const uniqueMissedIds = [];
+          state.missedCatalogIds.forEach(function (id) {
+            if (uniqueMissedIds.indexOf(id) === -1) uniqueMissedIds.push(id);
+          });
+
+          let factItems = [];
+          if (uniqueMissedIds.length > 0) {
+            el.factsHeading.textContent = 'Learn From Your Missed Items (' + Math.min(3, uniqueMissedIds.length) + ' Key Facts)';
+            factItems = uniqueMissedIds
+              .slice(0, 3)
+              .map(function (id) {
+                return WASTE_CATALOG.find(function (c) { return c.id === id; });
+              })
+              .filter(Boolean);
+          } else {
+            el.factsHeading.textContent = 'Flawless Shift! Circular Economy Mastery Notes';
+            const uniqueSortedIds = [];
+            state.sortedCatalogIds.forEach(function (id) {
+              if (uniqueSortedIds.indexOf(id) === -1) uniqueSortedIds.push(id);
+            });
+            factItems = uniqueSortedIds
+              .slice(0, 3)
+              .map(function (id) {
+                return WASTE_CATALOG.find(function (c) { return c.id === id; });
+              })
+              .filter(Boolean);
+            if (factItems.length === 0) {
+              factItems = [WASTE_CATALOG[0], WASTE_CATALOG[6], WASTE_CATALOG[13]];
+            }
+          }
+
+          el.factsGrid.innerHTML = '';
+          factItems.forEach(function (item) {
+            const card = document.createElement('article');
+            card.className = 'fact-card';
+            card.innerHTML =
+              '<div class="fact-card-head">' +
+              '<span class="fact-emoji" aria-hidden="true">' + item.emoji + '</span>' +
+              '<div>' +
+              '<div class="fact-item-name">' + item.name + '</div>' +
+              '<div class="fact-category-meta">' + CATEGORY_LABELS[item.category] + '</div>' +
+              '</div>' +
+              '</div>' +
+              '<p class="fact-body">' + item.fact + '</p>';
+            el.factsGrid.appendChild(card);
+          });
+
+          el.nextLevelBtn.style.display = survived ? 'inline-flex' : 'none';
+          showScreen('RECAP');
+        }
+
+        function gameLoop(ts) {
+          if (state.mode !== 'PLAYING') return;
+          if (!state.lastFrameTs) state.lastFrameTs = ts;
+          const dt = Math.min(0.08, (ts - state.lastFrameTs) / 1000);
+          state.lastFrameTs = ts;
+
+          // Countdown timer
+          state.timeLeft -= dt;
+          if (state.timeLeft <= 0) {
+            state.timeLeft = 0;
+            updateHUD();
+            finishRound(true);
+            return;
+          }
+
+          // Trigger mid-round crisis around 37s remaining
+          if (!state.crisisTriggered && state.timeLeft <= 37) {
+            triggerMidRoundCrisis();
+          }
+
+          // Update active crisis timer
+          if (state.activeCrisis && !state.activeCrisis.completed && !state.activeCrisis.failed) {
+            state.activeCrisis.timeLeft -= dt;
+            if (state.activeCrisis.timeLeft <= 0) {
+              failCrisis();
+              if (state.mode !== 'PLAYING') return;
+            }
+          }
+
+          // Spawn items
+          state.spawnCooldown -= dt;
+          if (state.spawnCooldown <= 0) {
+            spawnWasteItem();
+            const speedFactor = state.activeCrisis && !state.activeCrisis.completed && !state.activeCrisis.failed ? 0.85 : 1;
+            state.spawnCooldown = state.spawnIntervalSec * speedFactor;
+          }
+
+          // Move belt items
+          const fallenItems = [];
+          state.items.forEach(function (item) {
+            item.progress += state.beltSpeedPctPerSec * dt;
+            if (item.progress >= 100) {
+              fallenItems.push(item);
+            }
+          });
+
+          fallenItems.forEach(function (item) {
+            if (state.mode === 'PLAYING') {
+              handleBeltDropToTPA(item);
+            }
+          });
+
+          if (state.mode !== 'PLAYING') return;
+
+          renderItems();
+          updateHUD();
+          state.rafId = requestAnimationFrame(gameLoop);
+        }
+
+        function startRound(levelNum) {
+          if (state.rafId) {
+            cancelAnimationFrame(state.rafId);
+            state.rafId = null;
+          }
+          clearAllBeltItems();
+
+          state.mode = 'PLAYING';
+          state.level = levelNum;
+          state.timeLeft = ROUND_DURATION;
+          state.score = 0;
+          state.rp = 0;
+          state.tpa = 0;
+          state.health = 100;
+          state.streak = 0;
+          state.maxStreak = 0;
+          state.multiplier = 1;
+          state.correctCount = 0;
+          state.totalAttempts = 0;
+          state.missedCatalogIds = [];
+          state.sortedCatalogIds = [];
+          state.crisisTriggered = false;
+          state.activeCrisis = null;
+          state.crisisSummaryText = 'None';
+
+          // Progressive belt speed & spawn cadence per level
+          state.beltSpeedPctPerSec = Math.min(24, 11.5 + (levelNum - 1) * 2.4);
+          state.spawnIntervalSec = Math.max(1.05, 2.15 - (levelNum - 1) * 0.22);
+          state.spawnCooldown = 0.25;
+          state.lastFrameTs = 0;
+
+          el.pauseOverlay.classList.remove('is-visible');
+          el.beltTread.classList.remove('is-paused');
+          showScreen('PLAY');
+          updateHUD();
+          spawnWasteItem();
+
+          state.rafId = requestAnimationFrame(gameLoop);
+        }
+
+        function pauseGame() {
+          if (state.mode !== 'PLAYING') return;
+          state.mode = 'PAUSED';
+          el.pauseOverlay.classList.add('is-visible');
+          el.beltTread.classList.add('is-paused');
+          if (state.rafId) {
+            cancelAnimationFrame(state.rafId);
+            state.rafId = null;
+          }
+        }
+
+        function resumeGame() {
+          if (state.mode !== 'PAUSED') return;
+          state.mode = 'PLAYING';
+          state.lastFrameTs = 0;
+          el.pauseOverlay.classList.remove('is-visible');
+          el.beltTread.classList.remove('is-paused');
+          state.rafId = requestAnimationFrame(gameLoop);
+        }
+
+        function quitToMenu() {
+          if (state.rafId) {
+            cancelAnimationFrame(state.rafId);
+            state.rafId = null;
+          }
+          clearAllBeltItems();
+          state.mode = 'TITLE_MENU';
+          el.pauseOverlay.classList.remove('is-visible');
+          showScreen('START');
+        }
+
+        // ============================================================
+        // 5. EVENT BINDINGS
+        // ============================================================
+        el.startBtn.addEventListener('click', function () {
+          SoundFX.ensureContext();
+          SoundFX.select();
+          startRound(1);
+        });
+
+        el.startSoundToggle.addEventListener('click', toggleSound);
+        el.soundBtn.addEventListener('click', toggleSound);
+
+        el.pauseBtn.addEventListener('click', function () {
+          if (state.mode === 'PLAYING') pauseGame();
+          else if (state.mode === 'PAUSED') resumeGame();
+        });
+
+        el.resumeBtn.addEventListener('click', resumeGame);
+        el.quitToMenuBtn.addEventListener('click', quitToMenu);
+
+        el.btnOrganik.addEventListener('click', function () {
+          routeTargetItem('organik');
+        });
+        el.btnAnorganik.addEventListener('click', function () {
+          routeTargetItem('anorganik');
+        });
+        el.btnB3.addEventListener('click', function () {
+          routeTargetItem('b3');
+        });
+
+        el.nextLevelBtn.addEventListener('click', function () {
+          SoundFX.select();
+          startRound(state.level + 1);
+        });
+        el.playAgainBtn.addEventListener('click', function () {
+          SoundFX.select();
+          startRound(state.level);
+        });
+        el.recapMenuBtn.addEventListener('click', quitToMenu);
+
+        // Standalone single-file HTML export helper
+        el.downloadHtmlBtn.addEventListener('click', function () {
+          const clone = document.documentElement.cloneNode(true);
+          // Reset dynamic DOM state inside clone if needed & strip Vite dev client script if present
+          const scripts = clone.querySelectorAll('script[src*="@vite"]');
+          scripts.forEach(function (s) {
+            s.remove();
+          });
+          const html = '<!doctype html>\n' + clone.outerHTML;
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'eco-city-limbah-crisis.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 1000);
+        });
+
+        // Keyboard shortcuts for desktop play
+        window.addEventListener('keydown', function (ev) {
+          if (ev.repeat) return;
+          const key = ev.key.toLowerCase();
+
+          if (state.mode === 'PLAYING') {
+            if (key === '1' || key === 'a' || key === 'arrowleft') {
+              ev.preventDefault();
+              routeTargetItem('organik');
+            } else if (key === '2' || key === 's' || key === 'arrowdown') {
+              ev.preventDefault();
+              routeTargetItem('anorganik');
+            } else if (key === '3' || key === 'd' || key === 'arrowright') {
+              ev.preventDefault();
+              routeTargetItem('b3');
+            } else if (key === 'escape' || key === 'p') {
+              ev.preventDefault();
+              pauseGame();
+            }
+          } else if (state.mode === 'PAUSED') {
+            if (key === 'escape' || key === 'p') {
+              ev.preventDefault();
+              resumeGame();
+            }
+          }
+        });
+
+        window.addEventListener('resize', function () {
+          if (state.mode === 'PLAYING' || state.mode === 'PAUSED') {
+            renderItems();
+          }
+        });
+
+        syncSoundUI();
+      })();
+    </script>
+  </body>
+</html>
